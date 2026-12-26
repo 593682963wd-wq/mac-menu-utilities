@@ -1,6 +1,18 @@
 # macOS菜单栏实用工具源码
 
-保留休息提醒、防休眠、午饭倒计时、代理切换四个独立Swift源文件；去除个人命名。附无界面计时预览。
+保留休息提醒、防休眠、午饭倒计时、代理切换四个独立 Swift 工具和一个音频输出判断组件；去除个人命名。附无界面计时预览。
+
+## 音频输出误切判断
+
+给 `AudioRouteGuard` 传入输出状态、正整数会话编号和单调时钟秒数。持续误切扬声器才建议检查。它只返回建议，不访问麦克风、不切换设备、不保存日志。四个菜单栏应用仍可单独使用。
+
+```sh
+swiftc native/AudioRouteGuard.swift examples/main.swift -o route-demo
+./route-demo
+python3 -B -m unittest test_audio_route
+```
+
+虚构序列中途出现一次忙碌，预期只在第 5 秒输出一条提示。相同会话至少连续 3 次、跨度至少 2 秒才算稳定。采样间隔超过 8 秒或会话变化会重置计数。再次稳定回到首选输出后才会重新提示，两次至少相隔 5 分钟，每个滚动小时最多 2 次。持续调用同一个实例，切勿为每条观察重建实例。
 
 ## 使用
 
@@ -34,6 +46,5 @@ ProxyToggle仅接受 `--config /absolute/path/verge.yaml` 或 `PROXY_CONFIG_PATH
 - 代理布尔配置只解析实际值，配置内容改变时重载快捷键设置。
 - 仅typecheck和纯逻辑回归，未启动菜单栏程序、改变代理或发起系统权限请求。
 
-集合根目录 `verify_release.py --project personal-macos-utilities` 可复跑合成测试和首次使用示例；本轮以集合验证报告为准。
 
 The break timer accepts `BREAK_TIMES` as a comma-separated list of local HH:MM times, for example `10:00,15:00`. The countdown accepts `LUNCH_AT` and `WORK_END_AT` in HH:MM format. With missing or invalid settings, the tools use their demonstration times (breaks at 10:00 and 15:00, lunch at 12:00, end of day at 18:00).
